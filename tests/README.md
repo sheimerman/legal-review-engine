@@ -1,6 +1,6 @@
 # tests/
 
-Software tests for code in `src/`. **Intentionally empty.**
+Software tests for code in `src/`. Run with `.venv/bin/python -m unittest discover -s tests -t .`
 
 This directory is for conventional unit and integration tests of the implementation, such as parsers and deterministic policy evaluation.
 
