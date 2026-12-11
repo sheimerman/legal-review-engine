@@ -116,6 +116,7 @@ Cross-field rules:
 | `required_authority` | LegalAuthority or None | `commercial_legal_counsel`, `senior_legal_counsel`, `general_counsel`. Required for `approval`, `interpretation`, `legal_review`; must be absent for `no_action` |
 | `evidence` | tuple[EvidenceReference] | Optional |
 | `resolution_status` | ResolutionStatus | `open` (default), `resolved`, `no_action_required` |
+| `reconciliation_ids` | tuple[str] | Default empty. `REC-01` format; membership checked against the reconciliation registry in `src/policy.py`. The reconciliation decisions that established the treatment (added in the V0.1 corrections) |
 
 ### PartyQuantification (output; derivation not implemented)
 
@@ -133,12 +134,13 @@ Quantification refers to the party's **aggregate monetary liability ceiling**. K
 
 | Field | Type | Rule |
 |---|---|---|
-| `assessment_id`, `policy_version` | str | Required |
+| `assessment_id`, `document_id`, `document_version`, `policy_version` | str | Required. Document ID and version identify the evaluated input (added in the V0.1 corrections) |
 | `findings` | tuple[PolicyFinding] | Unique finding IDs |
 | `mutuality_classification` | MutualityClassification | `mutual`, `asymmetric_favoring_our_company`, `asymmetric_favoring_customer`, `indeterminate` |
 | `quantification` | tuple[PartyQuantification] | Exactly one per party |
 | `initial_routing_authority` | LegalAuthority or None | |
-| `minimum_established_approval_authority` | LegalAuthority or None | None = no legal approval requirement established |
+| `minimum_established_approval_authority` | LegalAuthority or None | Mandatory *risk approvals* only. None = no risk approval requirement established |
+| `minimum_required_review_authority` | LegalAuthority or None | Mandatory *legal reviews*, which route and block execution but are not risk approvals (added in the V0.1 corrections) |
 | `final_approval_authority_determined` | bool | |
 | `negotiation_status` | NegotiationStatus | `may_continue`, `restricted` (reserved; critical hold deferred, REC-19) |
 | `execution_clearance` | ExecutionClearance | `blocked`, `not_blocked_by_this_review` (a liability review never clears the whole agreement, REC-20) |
@@ -146,7 +148,7 @@ Quantification refers to the party's **aggregate monetary liability ceiling**. K
 
 ## 5. Requirements for the forthcoming policy engine
 
-These are recorded here so the engine is built to them. They are **not implemented** in Increment 1A.
+Recorded in Increment 1A. Implemented in Increment 1B (`src/policy.py`, `src/engine.py`; see `policy-engine.md`).
 
 | ID | Requirement |
 |---|---|

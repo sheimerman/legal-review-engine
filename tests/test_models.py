@@ -626,12 +626,14 @@ def _quantification() -> tuple[PartyQuantification, ...]:
 
 def _review_result(**overrides) -> ReviewResult:
     values = dict(
-        assessment_id="A-001", policy_version="SIM-POLICY-0.0",
+        assessment_id="A-001", document_id=DOC_ID, document_version=DOC_VERSION,
+        policy_version="SIM-POLICY-0.0",
         findings=(_finding(),),
         mutuality_classification=MutualityClassification.MUTUAL,
         quantification=_quantification(),
         initial_routing_authority=LegalAuthority.COMMERCIAL_LEGAL_COUNSEL,
         minimum_established_approval_authority=LegalAuthority.COMMERCIAL_LEGAL_COUNSEL,
+        minimum_required_review_authority=None,
         final_approval_authority_determined=False,
         negotiation_status=NegotiationStatus.MAY_CONTINUE,
         execution_clearance=ExecutionClearance.BLOCKED,
@@ -640,6 +642,24 @@ def _review_result(**overrides) -> ReviewResult:
     )
     values.update(overrides)
     return ReviewResult(**values)
+
+
+class AcceptanceCorrections(InvalidInputAssertions):
+    """V0.1 corrections: input version traceability, review authority, reconciliation refs."""
+
+    def test_review_result_requires_document_identity(self):
+        self.assertInvalid(lambda: _review_result(document_id=""), "document_id")
+        self.assertInvalid(lambda: _review_result(document_version=None), "document_version")
+
+    def test_review_result_review_authority_is_type_checked(self):
+        self.assertInvalid(lambda: _review_result(minimum_required_review_authority="clc"),
+                           "minimum_required_review_authority")
+
+    def test_finding_reconciliation_ids_format(self):
+        self.assertEqual(_finding(reconciliation_ids=("REC-08",)).reconciliation_ids, ("REC-08",))
+        self.assertInvalid(lambda: _finding(reconciliation_ids=("AG-01",)), "REC-01")
+        self.assertInvalid(lambda: _finding(reconciliation_ids=["REC-08"]),
+                           "reconciliation_ids must be a tuple")
 
 
 class OutputStructures(InvalidInputAssertions):

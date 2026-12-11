@@ -196,6 +196,7 @@ class InterpretationSubject(StrEnum):
 # Checks identifier *format* only. Membership in the baseline's 72 requirements is
 # not verified here; that needs a versioned registry (policy engine requirement PE-01).
 _REQUIREMENT_ID_FORMAT = re.compile(r"^(AG|MU|CF|CL|GR|OF|EV|WF|AU|QL|UP)-\d{2}$")
+_RECONCILIATION_ID_FORMAT = re.compile(r"^REC-\d{2}$")  # membership checked in src/policy.py
 _CURRENCY_CODE = re.compile(r"^[A-Z]{3}$")
 
 
@@ -616,10 +617,17 @@ class PolicyFinding:
     rationale: str
     evidence: tuple[EvidenceReference, ...] = ()
     resolution_status: ResolutionStatus = ResolutionStatus.OPEN
+    # Reconciliation decisions (REC-xx) that established this policy treatment.
+    # Baseline requirement_ids are related requirements, not necessarily the decision source.
+    reconciliation_ids: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         issues: list[str] = []
         _require_text(issues, "finding_id", self.finding_id)
+        if _check_items(issues, "reconciliation_ids", self.reconciliation_ids, str):
+            for rec in self.reconciliation_ids:
+                if not _RECONCILIATION_ID_FORMAT.match(rec):
+                    issues.append(f"reconciliation id {rec!r} does not match the format REC-01")
         _require_text(issues, "rule_id", self.rule_id)
         _require_text(issues, "description", self.description)
         _require_text(issues, "rationale", self.rationale)
@@ -684,20 +692,26 @@ class PartyQuantification:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class ReviewResult:
-    """Output of a liability review. The engine that derives it is not implemented yet.
+    """Output of a liability review (derived by ``src/engine.py``).
 
-    ``minimum_established_approval_authority`` of ``None`` means no legal approval
-    requirement has been established; whether that is final is recorded separately
-    in ``final_approval_authority_determined``.
+    ``minimum_established_approval_authority`` covers mandatory *risk approvals*
+    only; ``None`` means no risk approval requirement has been established.
+    ``minimum_required_review_authority`` covers mandatory *legal reviews*, which
+    route and block execution but are not themselves risk approvals. Whether the
+    final approval authority is known is recorded in
+    ``final_approval_authority_determined``.
     """
 
     assessment_id: str
+    document_id: str
+    document_version: str
     policy_version: str
     findings: tuple[PolicyFinding, ...]
     mutuality_classification: MutualityClassification
     quantification: tuple[PartyQuantification, ...]
     initial_routing_authority: LegalAuthority | None
     minimum_established_approval_authority: LegalAuthority | None
+    minimum_required_review_authority: LegalAuthority | None
     final_approval_authority_determined: bool
     negotiation_status: NegotiationStatus
     execution_clearance: ExecutionClearance
@@ -706,6 +720,8 @@ class ReviewResult:
     def __post_init__(self) -> None:
         issues: list[str] = []
         _require_text(issues, "assessment_id", self.assessment_id)
+        _require_text(issues, "document_id", self.document_id)
+        _require_text(issues, "document_version", self.document_version)
         _require_text(issues, "policy_version", self.policy_version)
         _require_enum(issues, "mutuality_classification", self.mutuality_classification,
                       MutualityClassification)
@@ -713,6 +729,8 @@ class ReviewResult:
                       LegalAuthority, optional=True)
         _require_enum(issues, "minimum_established_approval_authority",
                       self.minimum_established_approval_authority, LegalAuthority, optional=True)
+        _require_enum(issues, "minimum_required_review_authority",
+                      self.minimum_required_review_authority, LegalAuthority, optional=True)
         if not isinstance(self.final_approval_authority_determined, bool):
             issues.append("final_approval_authority_determined must be a bool")
         _require_enum(issues, "negotiation_status", self.negotiation_status, NegotiationStatus)
