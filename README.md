@@ -14,9 +14,26 @@ See [docs/research-charter.md](docs/research-charter.md) for hypotheses, evaluat
 
 Because this is also a learning exercise, [docs/learnings.md](docs/learnings.md) keeps a living journal of lessons in plain English. Those lessons come from design discussions and development experience, not from experimental findings.
 
+## Deliverables
+
+The project has five core final deliverables (revised 2026-12-11; previously three):
+
+1. **Working legal AI research prototype.** A functional, evaluated prototype on synthetic data, built in five increments (see [docs/implementation-roadmap.md](docs/implementation-roadmap.md)). Not a production product.
+2. **Research and evaluation report**, drawing on `docs/` and `evaluations/`.
+3. **Legal Engineering Implementation Workbook.** A planned spreadsheet of interconnected worksheets: [docs/practitioner-playbook/implementation-workbook.md](docs/practitioner-playbook/implementation-workbook.md). Not yet created.
+4. **Legal Engineering Practitioner Playbook and supporting process diagrams.** [docs/practitioner-playbook/](docs/practitioner-playbook/README.md) and [docs/workflow-reference.md](docs/workflow-reference.md): evolving, unvalidated practitioner guidance.
+5. **Professional learning journal.** [docs/learnings.md](docs/learnings.md).
+
+The *research apprenticeship* in this repository is different from the *client implementation* the practitioner playbook describes. The research scope was an experimental selection, not the outcome of client opportunity prioritization. Stakeholders and requirements are simulated: see [docs/requirements-baseline.md](docs/requirements-baseline.md). Reciprocal retrospectives are recorded in [docs/retrospectives.md](docs/retrospectives.md).
+
+A *legal playbook* (in `playbooks/`) states legal positions and policies. The *practitioner playbook* (in `docs/practitioner-playbook/`) is a delivery methodology.
+
 ## Current status
 
 - Project scaffolded. Research charter and ADR log drafted, then revised after the project owner's review.
+- Simulated stakeholder discovery workshop held on 2026-12-09. The requirements baseline is a draft pending reconciliation by the project owner. It is not an approved executable legal playbook.
+- Reconciliation is in progress. Simulated stakeholder decisions from 2026-12-10 to 12-11, remaining open items and capabilities deferred from the prototype are recorded in [docs/requirements-reconciliation.md](docs/requirements-reconciliation.md). Conceptual workflows for engineering handoff are in [docs/workflow-reference.md](docs/workflow-reference.md); none of them is implemented.
+- The discovery and reconciliation milestone closed on 2026-12-11 after a reciprocal retrospective. Increment 1 (deterministic liability policy engine) is frozen. The next step is structured policy and data model design.
 - **No application logic has been implemented.**
 - **No runtime, model or API provider has been selected** for contract review.
 - Development is AI-assisted using Claude Opus 5.5 (via Claude Code). This is the development assistant only. It has not been selected as the runtime model for contract review.
@@ -26,7 +43,7 @@ Because this is also a learning exercise, [docs/learnings.md](docs/learnings.md)
 
 - **Documents:** synthetic Master Services Agreements and associated Order Forms.
 - **Clause family:** limitation of liability.
-- **Policies:** simulated playbooks only.
+- **Policies:** simulated legal playbooks only.
 - **Environment:** local and non-production. No integrations and no confidential or customer information.
 
 ## Key principles
@@ -42,6 +59,7 @@ Because this is also a learning exercise, [docs/learnings.md](docs/learnings.md)
 - Synthetic contracts and simulated policies may not reflect real-world practice.
 - The initial scope is a single clause family across two document types.
 - Expected outcomes (ground-truth labels) are authored within the project and reviewed by the project owner. They are not independently validated legal judgments.
+- Stakeholder requirements are fictional and partly AI-generated (ChatGPT simulated the General Counsel), and no attorney has independently validated them.
 - Findings, once produced, will not support conclusions about production readiness.
 
 ## Directory structure
@@ -53,6 +71,12 @@ Because this is also a learning exercise, [docs/learnings.md](docs/learnings.md)
 ├── docs/
 │   ├── research-charter.md        Research question, scope, hypotheses, evaluation design
 │   ├── architecture-decisions.md  Architecture decision log (ADRs)
+│   ├── requirements-baseline.md   Simulated stakeholder requirements (original discovery record)
+│   ├── requirements-reconciliation.md  Reconciled decisions, open items and deferrals
+│   ├── workflow-reference.md      Conceptual workflow diagrams (engineering handoff)
+│   ├── implementation-roadmap.md  Five prototype increments (Increment 1 frozen)
+│   ├── practitioner-playbook/     Practitioner methodology (unvalidated, evolving)
+│   ├── retrospectives.md          Reciprocal retrospectives (chronological)
 │   └── learnings.md               Learning journal (living document)
 ├── playbooks/           Simulated legal playbooks (guidance + structured policies)
 ├── contracts/           Synthetic MSAs and Order Forms

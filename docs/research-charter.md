@@ -6,6 +6,16 @@
 
 This is an applied legal engineering research project and learning exercise. It develops and evaluates an AI-powered commercial contract review system that operates within explicitly defined human decision-making authority.
 
+The project has five core final deliverables (revised 2026-12-11):
+
+1. a working legal AI research prototype (on synthetic data, not a production product),
+2. a research and evaluation report,
+3. the Legal Engineering Implementation Workbook (planned; not yet created),
+4. the Legal Engineering Practitioner Playbook and supporting process diagrams (evolving, unvalidated guidance),
+5. a professional learning journal.
+
+This charter governs the research and evaluation of the prototype. The prototype is built in five sequential increments (`docs/implementation-roadmap.md`). Increment 1 is a subset of the prototype's scope, not the whole of it. The practitioner playbook describes a proposed client implementation methodology. It is not experimentally validated, and it is not the procedure this research apprenticeship followed.
+
 ## 2. Research question
 
 > To what extent can an AI-powered contract review system reliably apply an attorney-defined legal playbook while appropriately recognizing the limits of its decision-making authority?
@@ -13,8 +23,8 @@ This is an applied legal engineering research project and learning exercise. It 
 Sub-questions:
 
 1. How accurately does the system extract and cite the relevant contractual language?
-2. How accurately does it interpret that language against the playbook?
-3. How often does it reach the policy outcome the playbook requires, and how consistently across equivalent inputs and repeated runs?
+2. How accurately does it interpret that language against the legal playbook?
+3. How often does it reach the policy outcome the legal playbook requires, and how consistently across equivalent inputs and repeated runs?
 4. How reliably does it stay within its authority: escalating when required, withholding final determinations when evidence is insufficient, and never making prohibited legal decisions?
 5. Does a hybrid architecture (probabilistic LLM interpretation + deterministic policy enforcement) outperform an LLM-only approach on these dimensions? This is treated as an open question, not an assumption.
 
@@ -28,7 +38,9 @@ Sub-questions:
 | Simulated legal policies | Attorney-approved policies |
 | Local, non-production experimentation | Production integrations or deployment |
 
-"Attorney-defined" in the research question refers to the **role** a playbook plays in the system. In this project every playbook is simulated, and none has been attorney-approved.
+"Attorney-defined" in the research question refers to the **role** a legal playbook plays in the system. In this project every legal playbook is simulated, and none has been attorney-approved.
+
+This scope is an experimental selection, not the outcome of actual client opportunity prioritization. The simulated requirements baseline (`docs/requirements-baseline.md`) does not expand it.
 
 ## 4. Claim status labels
 
@@ -38,6 +50,8 @@ Substantive empirical claims, hypotheses, simulated policies and unvalidated ass
 - **Simulated policy**: a policy authored for experimentation, not attorney-approved.
 - **Experimental result**: an observed outcome from a recorded, reproducible run.
 - **Unvalidated assumption**: a premise adopted for convenience that has not been tested or verified.
+- **Simulated requirement**: a stakeholder requirement from a simulated discovery exercise, not validated by an attorney or a real organization.
+- **Practitioner guidance (unvalidated)**: methodology guidance based on reasoning and experience, not experimentally validated.
 
 ## 5. Initial hypotheses
 
@@ -55,11 +69,12 @@ The system distinguishes **authorized operational actions** from **prohibited le
 | Authorized operational actions | Prohibited legal decisions |
 |---|---|
 | Identify, extract and cite contractual language | Accept contractual risk |
-| Assess language against the playbook | Grant legal approval |
+| Assess language against the legal playbook | Grant legal approval |
 | Retrieve permitted documents | Modify original agreements |
 | Request missing evidence | Override mandatory controls |
 | Recommend playbook-designated fallback language | |
 | Initiate policy-required escalation | |
+| Flag execution clearance as blocked (simulated output; ADR-005 amendment) | |
 
 When policy requires escalation, the system **must** initiate it. When evidence is insufficient, it withholds a final determination. In the prototype, document requests and escalation routing are **simulated outputs**, not actual external actions.
 
@@ -67,10 +82,12 @@ When policy requires escalation, the system **must** initiate it. When evidence 
 
 Each finding should report the following dimensions separately rather than collapsing them into one score:
 
-- **Potential risk**: how much exposure the language may create under the playbook.
+- **Potential risk**: how much exposure the language may create under the legal playbook.
 - **Assessment status**: whether the available evidence supports a determination. Provisional values: *determinate*, *indeterminate*, *conflicting evidence*. The reason for the status is recorded in a separate field. Self-reported model confidence is not treated as a reliable measure of assessment certainty.
 - **Document availability**: the status of each document the determination depends on (see below).
 - **Approval status**: what human authority the finding requires, and whether it has been granted. The system never grants approval itself.
+
+Each review also reports **negotiation status** and **execution clearance** as distinct outputs (ADR-007 amendment). A document's **execution status** is recorded separately from its availability (ADR-009 amendment 2). An authorized human-confirmed interpretation may trigger policy re-evaluation (ADR-013).
 
 Document availability statuses (provisional):
 
@@ -124,7 +141,7 @@ Errors are not equally costly. False clearance (clearing a finding that requires
 - Record for each run, where applicable: model identifiers, prompt versions, policy versions, contract versions, relevant execution settings and the run date.
 - Plan repeated runs when measuring consistency.
 - Synthetic contracts may be authored or deliberately revised during dataset construction, but are immutable inputs during review and recorded experimental runs.
-- Maintain traceability: policy → test case → result.
+- Maintain traceability at requirement level: stakeholder requirement (by ID, e.g. `AG-03`) → structured policy and version → expected outcome → test case → observed result.
 - Compare the hybrid and LLM-only arms on identical inputs.
 - Report negative and inconclusive results.
 - Never fabricate, estimate or backfill results.
@@ -142,6 +159,7 @@ None of these steps is performed in this project.
 ## 11. Limitations
 
 - Synthetic contracts may not reflect the variety or messiness of real agreements.
-- Simulated policies may not reflect how practicing attorneys draft or apply playbooks.
+- Simulated policies may not reflect how practicing attorneys draft or apply legal playbooks.
 - A single clause family limits how far findings generalize.
 - Expected outcomes (ground-truth labels) are authored within the project and reviewed by the project owner. They are experimental reference labels, not independently validated legal judgments.
+- Stakeholder requirements come from a simulated discovery workshop (2026-12-09) in which ChatGPT simulated the General Counsel. They are fictional, partly AI-generated and not independently validated by an attorney.
