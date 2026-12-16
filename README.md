@@ -31,13 +31,19 @@ A *legal playbook* (in `playbooks/`) states legal positions and policies. The *p
 ## Current status
 
 - Project scaffolded. Research charter and ADR log drafted, then revised after the project owner's review.
-- Simulated stakeholder discovery workshop held on 2026-12-09. The requirements baseline is a draft pending reconciliation by the project owner. It is not an approved executable legal playbook.
-- Reconciliation is in progress. Simulated stakeholder decisions from 2026-12-10 to 12-11, remaining open items and capabilities deferred from the prototype are recorded in [docs/requirements-reconciliation.md](docs/requirements-reconciliation.md). Conceptual workflows for engineering handoff are in [docs/workflow-reference.md](docs/workflow-reference.md); none of them is implemented.
-- The discovery and reconciliation milestone closed on 2026-12-11 after a reciprocal retrospective. Increment 1 (deterministic liability policy engine) is frozen. The next step is structured policy and data model design.
-- **No application logic has been implemented.**
-- **No runtime, model or API provider has been selected** for contract review.
+- Simulated stakeholder discovery workshop held on 2026-12-09. The requirements baseline is kept unchanged as the original discovery record; the project owner reconciled it, and that reconciliation closed on 2026-12-11. It is not an approved executable legal playbook.
+- Reconciliation closed on 2026-12-11. Simulated stakeholder decisions from 2026-12-10 to 12-11, remaining open items and capabilities deferred from the prototype are recorded in [docs/requirements-reconciliation.md](docs/requirements-reconciliation.md). Conceptual workflows for engineering handoff are in [docs/workflow-reference.md](docs/workflow-reference.md); none of them is implemented.
+- The discovery and reconciliation milestone closed on 2026-12-11 after a reciprocal retrospective.
+- **V0.1, the deterministic liability policy engine (Increment 1), is implemented.** It evaluates manually supplied, structured limitation-of-liability assessments against a simulated legal playbook (policy `SIM-LIABILITY-POLICY-0.1.0`). It flags missing or conflicting evidence and routes exceptions, interpretations and required approvals to the appropriate simulated legal authority for human review. **It never grants approval**, and its execution output never clears the whole agreement. See [docs/policy-engine.md](docs/policy-engine.md) and [docs/data-model.md](docs/data-model.md).
+- **No language model or API provider has been selected** for contract review.
 - Development is AI-assisted using Claude Opus 5.5 (via Claude Code). This is the development assistant only. It has not been selected as the runtime model for contract review.
-- **No experiments have been run, so there are no results.**
+- **V0.1 test results** (synthetic software checks, recorded 2026-12-11 in [docs/policy-engine.md](docs/policy-engine.md) and re-run 2026-12-16):
+  - 155 unit tests pass: 87 structural data model tests and 68 policy engine and registry tests.
+  - Of the 12 owner-approved acceptance scenarios, 11 match their original expected outcomes. T11 matches a clarification the owner approved on 2026-12-11, after seeing system outputs; its original expectation is kept for history.
+  - Run all 155 unit tests with `.venv/bin/python -m unittest discover -s tests -t .`
+  - Run the acceptance-scenario demo (the 12 scenarios plus two human-interpretation examples, not the unit tests) with `.venv/bin/python -m src.demo`.
+- These checks show only that the engine applies the simulated policy as written to synthetic inputs. They are **not** the planned hybrid vs. LLM-only model comparison, which has not been run; `evaluations/` holds no experimental results yet.
+- **Not yet in place:** AI contract extraction or interpretation (Increment 2), independent legal validation of the policies or results, and any measure of production readiness or return on investment.
 
 ## Initial scope
 
@@ -75,12 +81,14 @@ A *legal playbook* (in `playbooks/`) states legal positions and policies. The *p
 │   ├── requirements-reconciliation.md  Reconciled decisions, open items and deferrals
 │   ├── workflow-reference.md      Conceptual workflow diagrams (engineering handoff)
 │   ├── implementation-roadmap.md  Five prototype increments (Increment 1 frozen)
+│   ├── data-model.md              V0.1 structured data model and data dictionary
+│   ├── policy-engine.md           V0.1 decision logic, acceptance scenarios and results
 │   ├── practitioner-playbook/     Practitioner methodology (unvalidated, evolving)
 │   ├── retrospectives.md          Reciprocal retrospectives (chronological)
 │   └── learnings.md               Learning journal (living document)
 ├── playbooks/           Simulated legal playbooks (guidance + structured policies)
 ├── contracts/           Synthetic MSAs and Order Forms
-├── src/                 Application source (empty)
-├── tests/               Software tests for src/ (empty)
+├── src/                 Data model, simulated policy definition, deterministic engine, demo
+├── tests/               Software tests for src/
 └── evaluations/         Experimental test cases, expected outcomes and results
 ```
